@@ -27,9 +27,15 @@ function isExpectedGitHubProfile(href) {
 }
 
 function assertNoRequestActions(html) {
+  const links = Array.from(
+    html.matchAll(/\bhref="([^"]+)"/g),
+    ([, href]) => new URL(href, "https://example.invalid"),
+  );
   assert.ok(html.includes(`data-job-status="${unavailableStatus}"`));
   assert.ok(!html.includes(publicEmail));
-  assert.ok(!html.includes("mail.google.com/"));
+  assert.ok(
+    !links.some((link) => link.hostname === "mail.google.com" || link.protocol === "mailto:"),
+  );
   assert.ok(!html.includes("data-copy-email"));
   assert.ok(!html.includes("data-demo-access-trigger"));
   assert.ok(!html.includes('id="demo-access-dialog"'));
