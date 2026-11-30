@@ -30,6 +30,10 @@ When the build-time job status is `not-looking`, render `구직 중이 아님`
 email fallback with `현재 이메일 연락을 받고 있지 않습니다.` Keep the GitHub
 profile and resume actions available because they remain valid review paths.
 
+In the same state, cards with a deployment demo omit the demo link and
+test-account request and show `배포 데모는 구직 중일 경우에만 표시됩니다.` below the
+remaining links. The corresponding detail pages show the same notice.
+
 The contact fallback reuses one polite live-status region. Each copy attempt
 replaces the current message, resets its timer, and clears the message after
 three seconds so repeated clicks never append duplicate feedback.

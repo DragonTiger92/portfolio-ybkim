@@ -49,7 +49,7 @@ const profilePageStructuredData = {
   description={siteMetadata.description}
   structuredData={profilePageStructuredData}
 >
-  <main id="main-content">
+  <main id="main-content" data-job-status={jobStatusCode}>
     <section id="intro" class="hero-section" aria-labelledby="portfolio-title">
       <div class="site-shell hero-layout">
         <div class="hero-copy">
@@ -99,7 +99,8 @@ const profilePageStructuredData = {
               {projects.map((project, projectIndex) => (
                 <ProjectCard
                   classification={project.data.classification}
-                  demoAccess={project.data.demoAccess && jobStatus.acceptsEmailContact}
+                  demoAccess={project.data.demoAccess}
+                  showsProjectDemos={jobStatus.showsProjectDemos}
                   featured={projectIndex === 0}
                   links={project.data.links}
                   role={project.data.role}
@@ -151,7 +152,7 @@ const profilePageStructuredData = {
       </div>
     </section>
 
-    {jobStatus.acceptsEmailContact && <DemoAccessRequestDialog />}
+    {jobStatus.showsProjectDemos && <DemoAccessRequestDialog />}
 
     <section
       id="skills"

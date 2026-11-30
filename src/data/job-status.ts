@@ -59,6 +59,7 @@ export function getJobStatusContent(locale: PortfolioLocale, status: JobStatusCo
 
   return {
     acceptsEmailContact: jobStatusPolicies[status].acceptsEmailContact,
+    showsProjectDemos: status === "actively-looking",
     fieldLabel: localizedStatus.fieldLabel,
     valueLabel: localizedStatus.values[status],
   };

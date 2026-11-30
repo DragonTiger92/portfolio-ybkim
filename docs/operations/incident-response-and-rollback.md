@@ -108,7 +108,8 @@ or unsuccessful and the owner has approved the exact deployment.
 Dispatch a new `Pages Production` run from `main` with:
 
 - the approved full `origin/main` revision; and
-- the previously validated public job-status input.
+- the reviewed `PORTFOLIO_JOB_STATUS` repository variable set to the intended
+  public status before dispatch.
 
 The workflow must run the current trusted check, build, manifest, upload, exact
 deployment-resolution, and canonical-smoke path. This creates a new production

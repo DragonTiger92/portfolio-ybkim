@@ -17,11 +17,11 @@ pnpm.exe build
 
 The generated `dist/` directory is the deployable artifact.
 
-`PORTFOLIO_JOB_STATUS` is an optional non-public build variable. It accepts
-`actively-looking` or `not-looking`, defaults to `actively-looking`, and fails
-the build for any other value. Because Astro resolves it while generating the
-static artifact, visitors cannot restore an omitted email action by changing
-client-side state. Changing the status requires a new build and deployment.
+`PORTFOLIO_JOB_STATUS` accepts `actively-looking` or `not-looking`. Local builds
+default to `actively-looking`. Production and formal releases require a valid
+GitHub Actions repository variable with that name. Astro omits email actions,
+deployment demo links, and test-account requests from the `not-looking` HTML.
+Changing the stored value takes effect with the next successful deployment.
 
 ### Build Runtime Contract
 
@@ -189,8 +189,8 @@ or GitHub Release solely to change such an input.
 
 `PBI-011` provides a manually dispatched path that:
 
-1. accepts an explicit, already reviewed `main` revision and a validated
-   operational input;
+1. accepts an explicit, already reviewed `main` revision and reads the
+   owner-managed `PORTFOLIO_JOB_STATUS` repository variable;
 2. runs the same checks, build, output-policy validation, Direct Upload, and
    production smoke checks as the reusable production deployment;
 3. records the source revision, non-secret input selection, GitHub Actions run,

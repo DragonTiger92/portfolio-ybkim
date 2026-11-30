@@ -184,10 +184,13 @@ The installed Playwright version, image version, and browser must agree.
 Docker installation on the maintainer's Windows computer is not required;
 canonical capture runs in CI.
 
-The first 12 baselines cover `actively-looking`. The existing browser suite also
-assumes this state; `not-looking` is covered by unit and build integration tests,
-but is not yet supported by the full browser/delivery gate. A new availability
-state needs reviewed visual evidence rather than masking or rewriting content.
+The 12 baselines and full browser suite use an `actively-looking` fixture.
+For `not-looking` delivery, Site Artifact sends that checked fixture from the
+same revision to the visual gate. It builds and validates the separate
+deployment artifact with `not-looking`. The integration test checks omissions
+in an isolated inactive build during ordinary checks and in the exact inactive
+artifact during delivery. Production smoke checks compare the rendered state
+with that artifact.
 
 Before capture, fix availability, theme, and initial scroll; wait for images
 and `document.fonts.ready`; and verify that the expected CDN font loaded

@@ -1,29 +1,39 @@
 ---
+import { getProjectReviewLinks, type ProjectReviewLink } from "../data/project-review-links";
 import DemoAccessRequestActions from "./DemoAccessRequestActions.astro";
+import DemoAvailabilityNote from "./DemoAvailabilityNote.astro";
 import TagList from "./TagList.astro";
 import NewWindowLink from "./NewWindowLink.astro";
-
-interface ProjectLink {
-  href: string;
-  label: string;
-  showOnCard: boolean;
-}
 
 interface Props {
   classification: string;
   demoAccess: boolean;
   featured: boolean;
-  links: ProjectLink[];
+  links: ProjectReviewLink[];
   role: string;
+  showsProjectDemos: boolean;
   slug: string;
   summary: string;
   tags: string[];
   title: string;
 }
 
-const { classification, demoAccess, featured, links, role, slug, summary, tags, title } =
-  Astro.props;
-const cardLinks = links.filter((link) => link.showOnCard);
+const {
+  classification,
+  demoAccess,
+  featured,
+  links,
+  role,
+  showsProjectDemos,
+  slug,
+  summary,
+  tags,
+  title,
+} = Astro.props;
+const { visibleLinks, showDemoNotice } = getProjectReviewLinks(
+  links.filter((link) => link.showOnCard),
+  showsProjectDemos,
+);
 const classificationLabel =
   classification === "개인 공개 프로젝트" ? "개인 프로젝트" : "부트캠프 팀 프로젝트";
 ---
@@ -51,11 +61,14 @@ const classificationLabel =
     <a class="text-link" href={`/projects/${slug}/`} aria-label={`${title} 상세 설명`}>
       상세 설명
     </a>
-    {cardLinks.map((link) => (
+    {visibleLinks.map((link) => (
       <NewWindowLink class="text-link" href={link.href} accessibleLabel={`${title} ${link.label}`}>
         {link.label}
       </NewWindowLink>
     ))}
-    {demoAccess && <DemoAccessRequestActions presentation="card" projectTitle={title} />}
+    {demoAccess && showsProjectDemos && (
+      <DemoAccessRequestActions presentation="card" projectTitle={title} />
+    )}
+    {showDemoNotice && <DemoAvailabilityNote />}
   </div>
 </article>

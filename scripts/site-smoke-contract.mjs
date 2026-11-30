@@ -23,7 +23,9 @@ function pageMetadata(html, path) {
   requireMatch(scripts.length <= 1, `${path} must not have duplicate JSON-LD scripts.`);
   // Historical rollback artifacts and other page types may intentionally have no schema.
   const structuredData = scripts.length === 0 ? null : JSON.parse(scripts[0][2]);
-  return { canonical: canonicals[0], scriptCount: scripts.length, structuredData };
+  const mainAttributes = /<main\b([^>]*)>/iu.exec(html)?.[1] ?? "";
+  const jobStatus = attribute(mainAttributes, "data-job-status");
+  return { canonical: canonicals[0], jobStatus, scriptCount: scripts.length, structuredData };
 }
 
 function sitemapUrls(xml) {
@@ -72,6 +74,10 @@ async function pageTarget(directory, canonical, origin) {
       requireMatch(
         actual.canonical === canonical,
         `${url.pathname} canonical differs from checked artifact.`,
+      );
+      requireMatch(
+        actual.jobStatus === expected.jobStatus,
+        `${url.pathname} portfolio availability differs from checked artifact.`,
       );
       requireMatch(
         actual.scriptCount === expected.scriptCount,

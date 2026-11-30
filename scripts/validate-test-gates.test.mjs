@@ -68,7 +68,7 @@ test("required Check and delivery outputs depend on both gates", async () => {
   assert.ok(approval.includes("VISUAL_RESULT: ${{ needs.visual.result }}"));
   assert.ok(approval.includes("run: node scripts/validate-test-gates.mjs"));
   assert.ok(artifact.includes("value: ${{ jobs.artifact.outputs['artifact-id'] }}"));
-  assert.ok(artifact.includes("artifact-id: ${{ needs.build.outputs.artifact-id }}"));
+  assert.ok(artifact.includes("artifact-id: ${{ needs.build.outputs.visual-artifact-id }}"));
   assert.ok(ci.includes("uses: ./.github/workflows/site-artifact.yml"));
   assert.ok(
     ci.includes(
@@ -95,6 +95,26 @@ test("visual calls reuse the exact manifested dist even from a manual release ca
   assert.ok(workflow.includes("run: pnpm test:visual:probe"));
   assert.ok(workflow.includes("if: ${{ inputs.update-baselines }}"));
   assert.ok(workflow.includes("contents: read"));
+});
+
+test("deployment entry points use the saved job status while visual tests use a fixed fixture", async () => {
+  const [pages, formal, artifact] = await Promise.all([
+    readWorkflow(".github/workflows/pages-production.yml"),
+    readWorkflow(".github/workflows/formal-release.yml"),
+    readWorkflow(".github/workflows/site-artifact.yml"),
+  ]);
+
+  for (const workflow of [pages, formal]) {
+    assert.ok(workflow.includes("PORTFOLIO_JOB_STATUS: ${{ vars.PORTFOLIO_JOB_STATUS }}"));
+    assert.ok(workflow.includes('echo "job-status=$PORTFOLIO_JOB_STATUS"'));
+    assert.doesNotMatch(workflow, /default: actively-looking|job_status="actively-looking"/u);
+  }
+
+  assert.ok(pages.includes("job-status: ${{ needs.context.outputs['job-status'] }}"));
+  assert.ok(formal.includes("job-status: ${{ needs.validate.outputs['job-status'] }}"));
+  assert.ok(artifact.includes("PORTFOLIO_JOB_STATUS: actively-looking"));
+  assert.ok(artifact.includes("PORTFOLIO_AVAILABILITY_CHECK_DIR: dist"));
+  assert.ok(artifact.indexOf("id: visual_upload") < artifact.indexOf("id: upload"));
 });
 
 test("canonical CI checks reuse preinstalled browser dependencies without weakening gates", async () => {

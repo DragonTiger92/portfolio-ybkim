@@ -21,6 +21,7 @@ const projects = defineCollection({
           label: z.string(),
           href: z.url(),
           showOnCard: z.boolean().default(false),
+          isDeploymentDemo: z.boolean().default(false),
         }),
       )
       .default([]),
