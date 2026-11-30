@@ -1,9 +1,11 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import DemoAccessRequest from "../../components/DemoAccessRequest.astro";
+import DemoAvailabilityNote from "../../components/DemoAvailabilityNote.astro";
 import NewWindowLink from "../../components/NewWindowLink.astro";
 import TagList from "../../components/TagList.astro";
 import { getJobStatusContent, resolveJobStatusCode } from "../../data/job-status";
+import { getProjectReviewLinks } from "../../data/project-review-links";
 import { siteMetadata } from "../../data/site";
 import { createProjectStructuredData } from "../../data/structured-data";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -48,10 +50,13 @@ interface Props {
 
 const { nextProject, previousProject, project } = Astro.props;
 const { Content } = await render(project);
-const jobStatus = getJobStatusContent(
-  "ko",
-  resolveJobStatusCode(import.meta.env.PORTFOLIO_JOB_STATUS),
+const jobStatusCode = resolveJobStatusCode(import.meta.env.PORTFOLIO_JOB_STATUS);
+const { showsProjectDemos } = getJobStatusContent("ko", jobStatusCode);
+const { visibleLinks, showDemoNotice } = getProjectReviewLinks(
+  project.data.links,
+  showsProjectDemos,
 );
+const showDemoRequest = project.data.demoAccess && showsProjectDemos;
 const featuredProject = nextProject ?? previousProject;
 const featuredProjectDirection = nextProject ? "다음 프로젝트" : "이전 프로젝트";
 
@@ -75,7 +80,7 @@ const structuredData = createProjectStructuredData(
   description={project.data.summary}
   structuredData={structuredData}
 >
-  <main id="main-content" class="project-main">
+  <main id="main-content" class="project-main" data-job-status={jobStatusCode}>
     <article class="site-shell project-article">
       <nav class="breadcrumb" aria-label="현재 위치">
         <ol>
@@ -117,35 +122,40 @@ const structuredData = createProjectStructuredData(
         <aside
           class="project-supporting"
           aria-label={
-            project.data.demoAccess && jobStatus.acceptsEmailContact
+            showDemoRequest
               ? "프로젝트 검토 링크, 데모 로그인과 지원 기술"
               : "프로젝트 검토 링크와 지원 기술"
           }
         >
-          {project.data.links.length > 0 && (
+          {(visibleLinks.length > 0 || showDemoNotice) && (
             <section class="project-links" aria-labelledby="project-links-title">
               <h2 id="project-links-title">검토 링크</h2>
-              <p>
-                제공된 저장소, 배포 또는 문서 링크에서 이 프로젝트의 범위와 결과를 확인할 수
-                있습니다.
-              </p>
-              <ul>
-                {project.data.links.map((link, linkIndex) => (
-                  <li>
-                    <NewWindowLink
-                      class:list={["button-link", { "button-link--secondary": linkIndex > 0 }]}
-                      href={link.href}
-                      accessibleLabel={`${project.data.title} ${link.label}`}
-                    >
-                      {link.label}
-                    </NewWindowLink>
-                  </li>
-                ))}
-              </ul>
+              {visibleLinks.length > 0 && (
+                <>
+                  <p>
+                    제공된 저장소, 배포 또는 문서 링크에서 이 프로젝트의 범위와 결과를 확인할 수
+                    있습니다.
+                  </p>
+                  <ul>
+                    {visibleLinks.map((link, linkIndex) => (
+                      <li>
+                        <NewWindowLink
+                          class:list={["button-link", { "button-link--secondary": linkIndex > 0 }]}
+                          href={link.href}
+                          accessibleLabel={`${project.data.title} ${link.label}`}
+                        >
+                          {link.label}
+                        </NewWindowLink>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {showDemoNotice && <DemoAvailabilityNote />}
             </section>
           )}
 
-          {project.data.demoAccess && jobStatus.acceptsEmailContact && (
+          {showDemoRequest && (
             <DemoAccessRequest projectId={project.id} projectTitle={project.data.title} />
           )}
 

@@ -16,14 +16,6 @@ on:
         required: true
         default: false
         type: boolean
-      job-status:
-        description: Portfolio availability state rendered into the artifact.
-        required: true
-        default: actively-looking
-        type: choice
-        options:
-          - actively-looking
-          - not-looking
 
 permissions:
   contents: read
@@ -39,6 +31,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       enabled: ${{ steps.activation.outputs.enabled }}
+      job-status: ${{ steps.activation.outputs['job-status'] }}
       tag: ${{ steps.release.outputs.tag }}
       tag-exists: ${{ steps.release.outputs['tag-exists'] }}
     steps:
@@ -46,10 +39,19 @@ jobs:
         id: activation
         env:
           DEPLOYMENT_ENABLED: ${{ vars.PAGES_DEPLOYMENT_ENABLED }}
+          PORTFOLIO_JOB_STATUS: ${{ vars.PORTFOLIO_JOB_STATUS }}
           WORKFLOW_REF: ${{ github.ref }}
         run: |
           [[ "$WORKFLOW_REF" == "refs/heads/main" ]] || { echo "formal release must run from main" >&2; exit 1; }
           echo "enabled=$([[ "$DEPLOYMENT_ENABLED" == "true" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [[ "$DEPLOYMENT_ENABLED" == "true" ]]; then
+            [[ "$PORTFOLIO_JOB_STATUS" == "actively-looking" || "$PORTFOLIO_JOB_STATUS" == "not-looking" ]] || {
+              echo "Set the repository variable PORTFOLIO_JOB_STATUS to actively-looking or not-looking before deploying." >&2
+              exit 1
+            }
+            echo "job-status=$PORTFOLIO_JOB_STATUS" >> "$GITHUB_OUTPUT"
+            echo "Portfolio availability: $PORTFOLIO_JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Checkout requested release revision
         if: steps.activation.outputs.enabled == 'true'
@@ -93,7 +95,7 @@ jobs:
     uses: ./.github/workflows/release-evidence.yml
     with:
       revision: ${{ inputs.revision }}
-      job-status: ${{ inputs['job-status'] }}
+      job-status: ${{ needs.validate.outputs['job-status'] }}
     permissions:
       contents: read
 

@@ -46,6 +46,7 @@ the same artifact. The check detects missing, duplicated, malformed, or changed
 structured data, including the landing `ProfilePage` and project-detail graph.
 Also compare the public sitemap and robots output with the artifact, and retain
 the homepage marker, critical logo, and web manifest checks.
+The smoke check also compares rendered job status on pages that declare it.
 Schema presence and script count follow the expected artifact, allowing recovery
 of older revisions without detail schema while rejecting unexpected scripts.
 
@@ -75,6 +76,19 @@ kill switch, not a diagnostic step.
 The activation variable gates only credential-bearing GitHub production and
 formal-release jobs. The former preview GitHub Environment and CI-only preview
 credentials are retired. Local manual previews remain explicit owner actions.
+
+### Portfolio Availability
+
+Set the GitHub Actions repository variable `PORTFOLIO_JOB_STATUS` to
+`actively-looking` or `not-looking` before merging the workflow that reads it.
+The owner manages this value independently of Terraform and Git. Automatic
+`main` deployments, operational redeployments, and formal releases read it.
+Enabled production workflows fail when the variable is missing or invalid.
+
+To change availability without a source change, wait for active production
+runs to finish, set the variable, then dispatch `Pages Production` from `main`
+with the reviewed full `revision`. Verify the canonical site's status after
+deployment. A native rollback restores the status embedded in its artifact.
 
 Never print values while checking configuration. Verify only names, update
 timestamps, and protection metadata. Restrict the production upload token to
@@ -231,7 +245,7 @@ monitor verification.
 
 Only when native rollback or restoration is unavailable or unsuccessful may an
 owner-approved break-glass action dispatch a new `Pages Production` run from
-`main` for the exact full `origin/main` revision and previously validated
-job-status input. This rebuilds and deploys through the current trusted
+`main` for the exact full `origin/main` revision after confirming the repository
+variable contains the intended job status. This rebuilds and deploys through the current trusted
 workflow; it does not rerun a historical workflow and creates no tag or GitHub
 Release.

@@ -74,8 +74,11 @@ project-scoped public repositories, and usable contact paths.
 - When the current job status is `not-looking`, the static build omits the Gmail
   URL, email address, copy control, and email data while preserving non-email
   review paths.
-- Project details that require demo login provide a project-specific request
-  through the selected public email channel without publishing credentials.
+- While `actively-looking`, projects that require demo login provide a
+  project-specific request without publishing credentials.
+- While `not-looking`, project cards and detail pages omit deployment demo links
+  and test-account requests. Wherever a demo link is omitted, explain that it is
+  shown during the job search. Repository and document links remain visible.
 - Demo-account request actions explain the signed-out Gmail redirect before
   navigation and provide a project-scoped recipient, subject, and body that can
   be copied for manual use without depending on a default mail app.

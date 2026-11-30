@@ -10,14 +10,6 @@ on:
         description: Full origin/main revision to redeploy.
         required: true
         type: string
-      job-status:
-        description: Portfolio availability state rendered into the artifact.
-        required: true
-        default: actively-looking
-        type: choice
-        options:
-          - actively-looking
-          - not-looking
 
 permissions:
   contents: read
@@ -40,9 +32,9 @@ jobs:
         id: context
         env:
           DEPLOYMENT_ENABLED: ${{ vars.PAGES_DEPLOYMENT_ENABLED }}
-          DISPATCH_JOB_STATUS: ${{ inputs['job-status'] }}
           DISPATCH_REVISION: ${{ inputs.revision }}
           EVENT_NAME: ${{ github.event_name }}
+          PORTFOLIO_JOB_STATUS: ${{ vars.PORTFOLIO_JOB_STATUS }}
           PUSH_REVISION: ${{ github.sha }}
           WORKFLOW_REF: ${{ github.ref }}
         shell: bash
@@ -52,20 +44,21 @@ jobs:
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             [[ "$WORKFLOW_REF" == "refs/heads/main" ]] || { echo "manual production deployment must run from main" >&2; exit 1; }
             revision="$DISPATCH_REVISION"
-            job_status="$DISPATCH_JOB_STATUS"
           else
             revision="$PUSH_REVISION"
-            job_status="actively-looking"
           fi
 
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "revision must be a full Git SHA" >&2; exit 1; }
-          [[ "$job_status" == "actively-looking" || "$job_status" == "not-looking" ]] || {
-            echo "unsupported portfolio job status" >&2
+          [[ "$DEPLOYMENT_ENABLED" != "true" || "$PORTFOLIO_JOB_STATUS" == "actively-looking" || "$PORTFOLIO_JOB_STATUS" == "not-looking" ]] || {
+            echo "Set the repository variable PORTFOLIO_JOB_STATUS to actively-looking or not-looking before deploying." >&2
             exit 1
           }
 
           echo "enabled=$([[ "$DEPLOYMENT_ENABLED" == "true" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "job-status=$job_status" >> "$GITHUB_OUTPUT"
+          if [[ "$DEPLOYMENT_ENABLED" == "true" ]]; then
+            echo "job-status=$PORTFOLIO_JOB_STATUS" >> "$GITHUB_OUTPUT"
+            echo "Portfolio availability: $PORTFOLIO_JOB_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
 
       - name: Report inactive delivery contract

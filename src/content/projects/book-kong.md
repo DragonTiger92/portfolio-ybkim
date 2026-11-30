@@ -29,6 +29,7 @@ links:
   - label: "배포 데모"
     href: "https://bookong.netlify.app/"
     showOnCard: true
+    isDeploymentDemo: true
 ---
 
 ## 프로젝트 맥락

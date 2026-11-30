@@ -27,7 +27,7 @@ function schemaScript(schema) {
 function pageHtml(path, schema) {
   return `<html><head><link rel="canonical" href="${origin}${path}">
     ${schema === undefined ? "" : schemaScript(schema)}</head>
-    <body><h1 id="portfolio-title">Portfolio</h1></body></html>`;
+    <body><main data-job-status="not-looking"><h1 id="portfolio-title">Portfolio</h1></main></body></html>`;
 }
 
 async function withArtifact(check) {
@@ -183,13 +183,13 @@ it("ignores JSON whitespace and HTML attribute order", async () => {
   });
 });
 
-it("retries the complete smoke after stale schema", async () => {
+it("retries the complete smoke after stale portfolio availability", async () => {
   await withArtifact(async ({ directory, bodies }) => {
     const siteTargets = await createSiteSmokeTargets(directory);
     const requests = [];
     const waits = [];
     const original = bodies.get(projectPath);
-    bodies.set(projectPath, original.replaceAll(project.summary, "Old summary"));
+    bodies.set(projectPath, original.replace("not-looking", "actively-looking"));
     await runHttpSmokeWithRetry({
       baseUrl: origin,
       attempts: 2,

@@ -7,6 +7,11 @@ interface Props {
 }
 
 const { acceptsEmailContact } = Astro.props;
+// Exclude the processed script from Astro's inactive build graph.
+const ContactEmailScript =
+  import.meta.env.PORTFOLIO_JOB_STATUS === "not-looking"
+    ? undefined
+    : (await import("./ContactEmailScript.astro")).default;
 ---
 
 <div class="contact-actions">
@@ -74,4 +79,4 @@ const { acceptsEmailContact } = Astro.props;
   )}
 </div>
 
-{acceptsEmailContact && <script src="../scripts/contact.ts" />}
+{acceptsEmailContact && ContactEmailScript && <ContactEmailScript />}

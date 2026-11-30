@@ -27,6 +27,7 @@ links:
   - label: "배포 데모"
     href: "https://dragontiger92.github.io/Karly/"
     showOnCard: true
+    isDeploymentDemo: true
 ---
 
 ## 프로젝트 맥락

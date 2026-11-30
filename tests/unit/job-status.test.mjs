@@ -24,11 +24,13 @@ for (const invalidStatus of ["paused", "ACTIVELY-LOOKING", " ", " not-looking "]
 test("keeps actively-looking contact policy consistent across both locales", () => {
   assert.deepEqual(getJobStatusContent("ko", "actively-looking"), {
     acceptsEmailContact: true,
+    showsProjectDemos: true,
     fieldLabel: "구직 상태",
     valueLabel: "구직 중",
   });
   assert.deepEqual(getJobStatusContent("en", "actively-looking"), {
     acceptsEmailContact: true,
+    showsProjectDemos: true,
     fieldLabel: "Job Search Status",
     valueLabel: "Actively Looking",
   });
@@ -37,11 +39,13 @@ test("keeps actively-looking contact policy consistent across both locales", () 
 test("keeps unavailable contact policy consistent across both locales", () => {
   assert.deepEqual(getJobStatusContent("ko", "not-looking"), {
     acceptsEmailContact: false,
+    showsProjectDemos: false,
     fieldLabel: "구직 상태",
     valueLabel: "구직 중이 아님",
   });
   assert.deepEqual(getJobStatusContent("en", "not-looking"), {
     acceptsEmailContact: false,
+    showsProjectDemos: false,
     fieldLabel: "Job Search Status",
     valueLabel: "Currently Not Looking",
   });
