@@ -81,11 +81,11 @@
     "@cyclonedx/cdxgen": "12.9.1",
     "@eslint/css": "2.0.0",
     "@eslint/js": "10.0.1",
-    "@eslint/json": "2.0.1",
+    "@eslint/json": "2.1.1",
     "@eslint/markdown": "8.0.3",
     "@playwright/test": "1.63.0",
     "@typescript-eslint/parser": "8.72.1",
-    "astro": "7.4.7",
+    "astro": "7.4.12",
     "eslint": "10.11.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-astro": "3.2.1",
@@ -98,7 +98,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.70.0",
     "vnu-jar": "26.9.16",
-    "wrangler": "4.114.0"
+    "wrangler": "4.166.0"
   },
   "lint-staged": {
     "**/*.{js,mjs,cjs,ts,mts,cts,css,json,jsonc,md}": [
